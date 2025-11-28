@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Login Page</title>
+  <style>
+    :root{
+      --bg:#0f1724; /* dark blue */
+      --card:#0b1220;
+      --accent:#5eead4;
+      --muted:#94a3b8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(135deg,#071124 0%, #0f1724 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:420px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted);font-size:13px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    .field{margin-bottom:14px}
+    input[type=text],input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+    .row{display:flex;gap:8px;align-items:center}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#002;box-shadow:0 6px 18px rgba(94,234,212,0.12);transition:transform .12s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid rgba(255,255,255,0.03)}
+    .flex-between{display:flex;justify-content:space-between;align-items:center}
+    .error{color:#ffb4b4;background:rgba(255,80,80,0.06);padding:8px;border-radius:8px;border:1px solid rgba(255,80,80,0.12);font-size:13px;margin-bottom:12px}
+    .success{color:#052e17;background:linear-gradient(90deg,#bbf7d0,#86efac);padding:10px;border-radius:8px;font-weight:600;margin-bottom:12px;color:#052e17}
+    .small{font-size:12px;color:var(--muted)}
+    .show-pass{cursor:pointer;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent}
+    @media (max-width:480px){.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="login-title">
+    <h1 id="login-title">Welcome back</h1>
+    <p class="lead">Sign in to access your account</p>
+
+    <!-- Status messages will appear here -->
+    <div id="status-area" aria-live="polite"></div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="username">Username or email</label>
+        <input id="username" name="username" type="text" autocomplete="username" placeholder="you@example.com" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="row">
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+          <button type="button" id="toggle-pass" class="show-pass" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <div class="flex-between" style="margin-bottom:12px">
+        <label class="small"><input type="checkbox" id="remember" /> Remember me</label>
+        <button type="button" id="forgot" class="btn ghost">Forgot?</button>
+      </div>
+
+      <div class="field">
+        <button id="login-btn" class="btn" type="submit">Login</button>
+        <button id="demo-btn" class="btn ghost" type="button" style="margin-left:8px">Use Demo</button>
+      </div>
+
+      <p class="small">Don't have an account? <a href="#" id="signup-link">Sign up</a></p>
+    </form>
+
+    <hr style="opacity:0.06;margin:18px 0" />
+    <p class="small">This is a client-side demo only — replace with server authentication for production.</p>
+  </main>
+
+  <script>
+    // Simple client-side behaviour and fake-auth demo
+    const form = document.getElementById('login-form');
+    const status = document.getElementById('status-area');
+    const toggle = document.getElementById('toggle-pass');
+    const password = document.getElementById('password');
+    const demoBtn = document.getElementById('demo-btn');
+
+    // Fake credentials for demo (DO NOT use in production)
+    const DEMO_USER = { username: 'student', password: 'password123' };
+
+    toggle.addEventListener('click', () => {
+      const showing = password.type === 'text';
+      password.type = showing ? 'password' : 'text';
+      toggle.textContent = showing ? 'Show' : 'Hide';
+      toggle.setAttribute('aria-pressed', String(!showing));
+    });
+
+    demoBtn.addEventListener('click', () => {
+      document.getElementById('username').value = DEMO_USER.username;
+      password.value = DEMO_USER.password;
+      showStatus('Filled demo credentials — press Login.', 'success');
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearStatus();
+      const u = document.getElementById('username').value.trim();
+      const p = password.value;
+
+      // Basic validation
+      if (!u || !p) return showStatus('Please fill both username and password.', 'error');
+      if (u.length < 3) return showStatus('Username too short.', 'error');
+      if (p.length < 6) return showStatus('Password must be at least 6 characters.', 'error');
+
+      // Fake authentication check
+      if ((u === DEMO_USER.username || u === 'student@example.com') && p === DEMO_USER.password) {
+        showStatus('Login successful! Redirecting...', 'success');
+        // For demo, simulate redirect after a short timeout
+        setTimeout(() => {
+          // In a real app, navigate to a protected page or set auth token
+          window.location.href = window.location.pathname + '?loggedin=1';
+        }, 700);
+      } else {
+        showStatus('Invalid username or password.', 'error');
+      }
+    });
+
+    document.getElementById('forgot').addEventListener('click', () => {
+      showStatus('Password reset flow would start here. (Demo only)', 'success');
+    });
+
+    function showStatus(message, type) {
+      status.innerHTML = '';
+      const el = document.createElement('div');
+      el.className = type === 'error' ? 'error' : 'success';
+      el.textContent = message;
+      status.appendChild(el);
+    }
+    function clearStatus() { status.innerHTML = ''; }
+
+    // Accessibility: allow Enter key on toggle to work like click
+    toggle.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle.click(); } });
+  </script>
+
+  <!--
+    How to use:
+    1) Save this file as `login_page.html` in VS Code.
+    2) Install the Live Server extension and click "Go Live", or open the file directly in your browser.
+    3) The page uses a client-side fake auth for demo. Replace with real server calls (fetch/XHR) for production.
+  -->
+</body>
+</html>
